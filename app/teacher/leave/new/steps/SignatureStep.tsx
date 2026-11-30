@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import SignatureCanvas from 'react-signature-canvas';
-import { Eraser, FileText, CheckCircle2 } from 'lucide-react';
+import { Eraser, FileText, CheckCircle2, Info, Image as ImageIcon } from 'lucide-react';
 import type { LeaveFormData } from '../LeaveFormClient';
 import { LEAVE_TYPE_LABELS } from '@/types/leave';
 import { formatThaiDateShort } from '@/lib/thaiDate';
@@ -89,6 +89,46 @@ export default function SignatureStep({ formData, updateFormData, onSubmit, subm
               )}
             </span>
           </div>
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+            <span className="block text-slate-600 dark:text-slate-400">เหตุผลการลา:</span>
+            <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words">
+              {formData.reason.trim() || '-'}
+            </p>
+          </div>
+          <div>
+            <span className="block text-slate-600 dark:text-slate-400">ที่อยู่ที่สามารถติดต่อได้ระหว่างลา:</span>
+            <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words">
+              {formData.contactAddress.trim() || '-'}
+            </p>
+          </div>
+          <div>
+            <span className="block text-slate-600 dark:text-slate-400">เบอร์โทรศัพท์ที่สามารถติดต่อได้ระหว่างลา:</span>
+            <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-100 tabular-nums">
+              {formData.contactPhone?.trim() || '-'}
+            </p>
+          </div>
+          <div>
+            <span className="block text-slate-600 dark:text-slate-400">ไฟล์แนบ:</span>
+            {formData.files.length > 0 ? (
+              <ul className="mt-1 space-y-1">
+                {formData.files.map((file, index) => (
+                  <li
+                    key={index}
+                    className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 min-w-0"
+                  >
+                    {file.type.startsWith('image/') ? (
+                      <ImageIcon className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
+                    ) : (
+                      <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
+                    )}
+                    <span className="truncate">{file.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-0.5 text-slate-500 dark:text-slate-400">ไม่มีไฟล์แนบ</p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -166,6 +206,14 @@ export default function SignatureStep({ formData, updateFormData, onSubmit, subm
       <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border-2 border-slate-200 dark:border-slate-700 shadow-lg shadow-slate-200/60 dark:shadow-slate-950/60">
         <p className="text-sm text-slate-700 dark:text-slate-300">
           ข้าพเจ้าขอรับรองว่าข้อมูลทั้งหมดที่กรอกในใบลานี้ถูกต้องและเป็นความจริง
+        </p>
+      </div>
+
+      {/* Visibility notice */}
+      <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+        <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          ใบลาจะแสดงในระบบหลังจากหัวหน้างานบุคคลตรวจสอบเรียบร้อยแล้ว
         </p>
       </div>
 

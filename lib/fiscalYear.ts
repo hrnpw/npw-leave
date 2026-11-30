@@ -130,8 +130,8 @@ export function parseLeaveNumber(leaveNo: string): { fiscalYear: number; round: 
 export function getCurrentLeavePeriod(): { period: 1 | 2; name: string; start: Date; end: Date } {
   const today = new Date();
   const period = getLeavePeriod(today);
-  const year = today.getFullYear();
-  const { start, end } = getPeriodDateRange(year, period);
+  // ใช้ปีงบประมาณ ไม่ใช่ปี ค.ศ. ปัจจุบัน — ช่วง ต.ค.-ธ.ค. รอบที่ 1 ต้องเป็น ต.ค. ปีนี้ - มี.ค. ปีหน้า
+  const { start, end } = getFiscalPeriodDateRange(getFiscalYear(today), period);
 
   return {
     period,

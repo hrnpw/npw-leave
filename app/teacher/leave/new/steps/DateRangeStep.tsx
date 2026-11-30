@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ChevronLeft, ChevronRight, AlertCircle, ArrowRight, RotateCcw } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, AlertCircle, ArrowRight, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDateForAPI } from '@/lib/dateFormat';
 import type { HalfDayPeriod } from '@/types/leave';
@@ -330,16 +330,38 @@ export default function DateRangeStep({ formData, updateFormData, onNext, isProx
                 setSelectingStart(true);
                 setWorkingDays(null);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-sm font-semibold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-900/30 border-2 border-orange-300 dark:border-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900/50 rounded-lg shadow-sm shadow-orange-200/60 dark:shadow-none transition-all active:scale-95"
             >
               <RotateCcw className="w-4 h-4" />
               <span>เลือกใหม่</span>
             </button>
           )}
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          {selectingStart ? 'เลือกวันเริ่มต้น' : 'เลือกวันสิ้นสุด'}
-        </p>
+        {formData.startDate && formData.endDate ? (
+          <motion.div
+            key="done"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 mt-1 px-3 py-1.5 rounded-full bg-emerald-500 text-white shadow-md shadow-emerald-500/30"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span className="text-sm font-semibold">เลือกวันครบแล้ว</span>
+          </motion.div>
+        ) : (
+          <motion.div
+            key={selectingStart ? 'start' : 'end'}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 mt-1 px-3 py-1.5 rounded-full bg-orange-500 text-white shadow-md shadow-orange-500/30"
+          >
+            <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white/25 text-xs font-bold tabular-nums">
+              {selectingStart ? '1' : '2'}
+            </span>
+            <span className="text-sm font-semibold">
+              {selectingStart ? 'แตะเพื่อเลือกวันเริ่มต้น' : 'แตะเพื่อเลือกวันสิ้นสุด'}
+            </span>
+          </motion.div>
+        )}
       </div>
 
       {/* Calendar */}

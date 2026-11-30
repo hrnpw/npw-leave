@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendTelegramMessage, retryWithBackoff } from '@/lib/telegram/notify';
+import { sendTelegramMessage, retryWithBackoff, escapeHtml } from '@/lib/telegram/notify';
 import { format } from 'date-fns';
 import { th } from 'date-fns/locale';
 
@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
     message += `ประเภท: ${typeMap[leave.type]}\n`;
     message += `จำนวน: ${leave.daysWorking} วันทำการ\n`;
     message += `ช่วงเวลา: ${formatThaiDate(leave.startDate)} - ${formatThaiDate(leave.endDate)}\n`;
+    message += `เหตุผล: ${escapeHtml(leave.reason)}\n`;
 
     if (leave.attachments.length > 0) {
       message += `ไฟล์แนบ: ${leave.attachments.length} ไฟล์\n`;
@@ -104,25 +105,11 @@ export async function POST(request: NextRequest) {
       message += `\n🖊️ <b>ยื่นแทนโดย:</b> ${leave.submittedByHr.firstName} ${leave.submittedByHr.lastName}`;
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-    const isLocalhost = baseUrl.includes('localhost') || baseUrl.startsWith('http://');
-
     console.log('[TELEGRAM NOTIFY] Sending message with retry...');
     console.log('[TELEGRAM NOTIFY] Message preview:', message.substring(0, 100));
-    console.log('[TELEGRAM NOTIFY] BaseURL:', baseUrl, '| isLocalhost:', isLocalhost);
-
-    // Send with retry - skip inline button if localhost (Telegram doesn't allow http URLs)
-    const inlineButtons = isLocalhost
-      ? undefined
-      : [
-          {
-            text: '🔍 ดูรายละเอียด',
-            url: `${baseUrl}/hr/leaves/${leave.id}`,
-          },
-        ];
 
     const result = await retryWithBackoff(
-      () => sendTelegramMessage(message, inlineButtons),
+      () => sendTelegramMessage(message),
       3,
       [1000, 3000, 5000]
     );

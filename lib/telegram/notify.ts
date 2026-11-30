@@ -8,6 +8,14 @@ interface TelegramMessage {
   };
 }
 
+// Escape ข้อความที่ผู้ใช้พิมพ์เอง ก่อนส่งด้วย parse_mode HTML
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export async function sendTelegramMessage(
   text: string,
   inlineButtons?: Array<{ text: string; url: string }>

@@ -88,6 +88,35 @@ const row: Variants = {
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 
+/**
+ * กะพริบสีอ่อนทับการ์ดครั้งเดียวเมื่อค่าเปลี่ยน (เช่นจาก auto-refresh)
+ * ไม่กะพริบตอนโหลดครั้งแรก — การ์ดต้องมี relative + overflow-hidden
+ */
+function ChangeFlash({ value, className }: { value: number | undefined; className: string }) {
+  const prevRef = useRef(value);
+  const [flashKey, setFlashKey] = useState(0);
+
+  useEffect(() => {
+    if (prevRef.current !== undefined && value !== undefined && prevRef.current !== value) {
+      setFlashKey((k) => k + 1);
+    }
+    prevRef.current = value;
+  }, [value]);
+
+  if (flashKey === 0) return null;
+
+  return (
+    <motion.span
+      key={flashKey}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 rounded-xl ${className}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 1, 0] }}
+      transition={{ duration: 1.4, times: [0, 0.15, 1], ease: 'easeOut' }}
+    />
+  );
+}
+
 export default function HomePage() {
   const [summary, setSummary] = useState<PublicSummary | null>(null);
   const [heatmapData, setHeatmapData] = useState<HeatmapDay[]>([]);
@@ -343,8 +372,9 @@ export default function HomePage() {
           {/* Attending - full width on mobile */}
           <motion.div
             variants={item}
-            className="bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800 sm:col-span-1"
+            className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800 sm:col-span-1"
           >
+            <ChangeFlash value={summary?.attendingToday} className="bg-emerald-400/20 dark:bg-emerald-400/15" />
             <div className="flex items-center gap-2 mb-3">
               <div className="p-1.5 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
                 <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -358,9 +388,40 @@ export default function HomePage() {
                 วันนี้เป็นวันหยุด
               </p>
             ) : (
-              <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-none tabular-nums">
-                <CountUp end={summary.attendingToday} duration={600} /><span className="text-body-sm text-tertiary font-normal ml-1">/ {summary.totalTeachers} คน</span>
-              </p>
+              <>
+                <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-none tabular-nums">
+                  <CountUp end={summary.attendingToday} duration={600} /><span className="text-body-sm text-tertiary font-normal ml-1">/ {summary.totalTeachers} คน</span>
+                </p>
+                {(() => {
+                  const attendPercent = summary.totalTeachers > 0
+                    ? Math.min(100, (summary.attendingToday / summary.totalTeachers) * 100)
+                    : 0;
+                  return (
+                    <div className="mt-3 flex items-center gap-2">
+                      <div
+                        role="progressbar"
+                        aria-label="สัดส่วนครูที่มาปฏิบัติงาน"
+                        aria-valuemin={0}
+                        aria-valuemax={summary.totalTeachers}
+                        aria-valuenow={summary.attendingToday}
+                        aria-valuetext={`${Math.round(attendPercent)}%`}
+                        className="flex-1 h-2 rounded-full bg-emerald-100 dark:bg-emerald-900/40 overflow-hidden"
+                      >
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${attendPercent}%` }}
+                          // หน่วงให้การ์ดลอยเข้าที่ก่อน (item variant 0.35s) แถบจึงค่อยยืด
+                          transition={{ duration: 0.6, delay: 0.35, ease: EASE }}
+                          className="h-full rounded-full bg-emerald-500"
+                        />
+                      </div>
+                      <span className="text-label font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums" aria-hidden="true">
+                        {Math.round(attendPercent)}%
+                      </span>
+                    </div>
+                  );
+                })()}
+              </>
             )}
           </motion.div>
 
@@ -369,8 +430,9 @@ export default function HomePage() {
             {/* Leaves today */}
             <motion.div
               variants={item}
-              className="bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800"
+              className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800"
             >
+              <ChangeFlash value={summary?.leavesToday} className="bg-sky-400/20 dark:bg-sky-400/15" />
               <div className="flex items-center gap-2 mb-3">
                 <div className="p-1.5 bg-sky-100 dark:bg-sky-900/30 rounded-lg">
                   <UserMinus className="w-4 h-4 text-sky-600 dark:text-sky-400" />
@@ -393,8 +455,9 @@ export default function HomePage() {
             {/* Leaves tomorrow */}
             <motion.div
               variants={item}
-              className="bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800"
+              className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md shadow-slate-200/50 dark:shadow-slate-950/50 border border-slate-200 dark:border-slate-800"
             >
+              <ChangeFlash value={summary?.leavesTomorrow} className="bg-amber-400/20 dark:bg-amber-400/15" />
               <div className="flex items-center gap-2 mb-3">
                 <div className="p-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
                   <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" />

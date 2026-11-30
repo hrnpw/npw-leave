@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Upload, X, AlertTriangle, Image as ImageIcon, ArrowRight } from 'lucide-react';
+import { FileText, Upload, X, AlertTriangle, Info, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import imageCompression from 'browser-image-compression';
 import type { LeaveFormData } from '../LeaveFormClient';
@@ -365,6 +365,15 @@ export default function DetailsStep({ formData, updateFormData, onNext, onSubmit
         )}
       </div>
 
+      {/* Visibility notice — แสดงเมื่อขั้นนี้เป็นขั้นสุดท้าย (ถ้าต้องเซ็น ข้อความจะไปแสดงที่ขั้นลายเซ็นแทน) */}
+      {!isHrMode && !requireSignature && (
+        <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+          <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-800 dark:text-amber-300">
+            ใบลาจะแสดงในระบบหลังจากหัวหน้างานบุคคลตรวจสอบเรียบร้อยแล้ว
+          </p>
+        </div>
+      )}
 
       {/* Submit button (desktop) */}
       <div className="hidden md:block">
