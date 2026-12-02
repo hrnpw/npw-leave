@@ -2,6 +2,67 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getTeacherSession } from '@/lib/getSession';
 import { prisma } from '@/lib/prisma';
 import { deleteFromR2 } from '@/lib/r2/upload';
+import {
+  checkTransition,
+  TEACHER_CANCELLABLE_STATUSES,
+  type LeaveStatus,
+} from '@/lib/leaveWorkflow';
+import { sendTelegramMessage, retryWithBackoff } from '@/lib/telegram/notify';
+import { formatThaiDateShort } from '@/lib/thaiDate';
+import { LEAVE_TYPE_LABELS, type LeaveType } from '@/types/leave';
+
+const STATUS_BEFORE_LABELS: Record<string, string> = {
+  pending: 'รอตรวจสอบ',
+  reviewed: 'ตรวจแล้ว รอ ผอ. อนุมัติ',
+};
+
+async function notifyLeaveCancelled(
+  leaveId: string,
+  leave: {
+    leaveNo: string;
+    status: string;
+    type: string;
+    customTypeName: string | null;
+    startDate: Date;
+    endDate: Date;
+    daysWorking: number;
+    teacher: { title: string | null; firstName: string; lastName: string };
+  }
+) {
+  if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) return;
+
+  try {
+    const typeLabel =
+      leave.type === 'other' && leave.customTypeName
+        ? leave.customTypeName
+        : LEAVE_TYPE_LABELS[leave.type as LeaveType] ?? leave.type;
+
+    let message = `<b>🚫 ครูยกเลิกใบลา</b>\n\n`;
+    message += `เลขที่: <b>${leave.leaveNo}</b>\n`;
+    message += `ครู: ${leave.teacher.title ?? ''}${leave.teacher.firstName} ${leave.teacher.lastName}\n`;
+    message += `ประเภท: ${typeLabel}\n`;
+    message += `จำนวน: ${leave.daysWorking} วันทำการ\n`;
+    message += `ช่วงเวลา: ${formatThaiDateShort(leave.startDate)} - ${formatThaiDateShort(leave.endDate)}\n`;
+    message += `สถานะก่อนยกเลิก: ${STATUS_BEFORE_LABELS[leave.status] ?? leave.status}`;
+
+    const result = await retryWithBackoff(() => sendTelegramMessage(message), 3, [1000, 3000, 5000]);
+
+    if (!result.success) {
+      const type = 'leave_cancelled';
+      await prisma.notificationQueue.create({
+        data: {
+          type: 'telegram',
+          status: 'failed',
+          payload: { leaveId, message, type },
+          lastError: result.error,
+          idempotencyKey: `${type}-${leaveId}`,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Failed to send cancel notification:', error);
+  }
+}
 
 export async function POST(
   request: NextRequest,
@@ -23,6 +84,13 @@ export async function POST(
         teacherId: true,
         status: true,
         teacherSignatureUrl: true,
+        leaveNo: true,
+        type: true,
+        customTypeName: true,
+        startDate: true,
+        endDate: true,
+        daysWorking: true,
+        teacher: { select: { title: true, firstName: true, lastName: true } },
         attachments: {
           select: { blobUrl: true },
         },
@@ -37,19 +105,26 @@ export async function POST(
       return NextResponse.json({ error: 'ไม่มีสิทธิ์' }, { status: 403 });
     }
 
-    // Can only cancel pending leaves
-    if (leave.status !== 'pending') {
+    // ยกเลิกได้เฉพาะใบที่ยังไม่อนุมัติ (pending / reviewed)
+    const check = checkTransition('cancel', leave.status as LeaveStatus);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+
+    // เงื่อนไขสถานะใน where กันกรณี ผอ. อนุมัติพร้อมกันระหว่างที่ครูกดยกเลิก
+    const updated = await prisma.leave.updateMany({
+      where: { id: leaveId, status: { in: [...TEACHER_CANCELLABLE_STATUSES] } },
+      data: { status: 'cancelled' },
+    });
+    if (updated.count === 0) {
       return NextResponse.json(
-        { error: 'สามารถยกเลิกได้เฉพาะใบลาที่รออนุมัติเท่านั้น' },
-        { status: 400 }
+        { error: 'สถานะใบลาเปลี่ยนไปแล้ว กรุณารีเฟรชหน้า' },
+        { status: 409 }
       );
     }
 
-    // Update to cancelled
-    await prisma.leave.update({
-      where: { id: leaveId },
-      data: { status: 'cancelled' },
-    });
+    // แจ้ง HR ทาง Telegram (ล้มเหลวก็ไม่กระทบการยกเลิก — เก็บลงคิวให้กดส่งซ้ำได้)
+    await notifyLeaveCancelled(leaveId, leave);
 
     // Delete signature from R2 (if exists)
     if (leave.teacherSignatureUrl) {

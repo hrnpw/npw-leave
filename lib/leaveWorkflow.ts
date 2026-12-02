@@ -19,6 +19,13 @@ export interface WorkflowCheckResult {
 
 export const MIN_REJECTION_REASON_LENGTH = 10;
 
+/** สถานะที่ครู (เจ้าของใบลา) ยกเลิกเองได้: รอตรวจสอบ และตรวจแล้วรอ ผอ. อนุมัติ */
+export const TEACHER_CANCELLABLE_STATUSES: readonly LeaveStatus[] = ['pending', 'reviewed'];
+
+export function canTeacherCancel(status: string): boolean {
+  return (TEACHER_CANCELLABLE_STATUSES as readonly string[]).includes(status);
+}
+
 interface CheckTransitionOptions {
   reason?: string;
 }
@@ -110,10 +117,10 @@ export function checkTransition(
     }
 
     case 'cancel': {
-      if (currentStatus !== 'pending') {
+      if (!canTeacherCancel(currentStatus)) {
         return {
           ok: false,
-          error: 'สามารถยกเลิกได้เฉพาะใบลาที่รอตรวจสอบเท่านั้น',
+          error: 'สามารถยกเลิกได้เฉพาะใบลาที่ยังไม่ได้อนุมัติเท่านั้น',
           code: 'INVALID_STATUS',
         };
       }

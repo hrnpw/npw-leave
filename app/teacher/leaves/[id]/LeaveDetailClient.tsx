@@ -27,6 +27,7 @@ import {
 } from '@/types/leave';
 import { formatThaiDate, formatThaiDateShort } from '@/lib/thaiDate';
 import { ConfirmCancelDialog } from '@/components/ConfirmCancelDialog';
+import { canTeacherCancel } from '@/lib/leaveWorkflow';
 
 interface LeaveDetailClientProps {
   leaveId: string;
@@ -236,7 +237,7 @@ export default function LeaveDetailClient({ leaveId, teacher }: LeaveDetailClien
     leave.type === 'other' && leave.customTypeName
       ? leave.customTypeName
       : LEAVE_TYPE_LABELS[leave.type];
-  const canCancel = leave.status === 'pending';
+  const canCancel = canTeacherCancel(leave.status);
 
   // ใบที่ไม่อนุมัติ/ยกเลิกไม่มีคอลัมน์เวลาแยก จึงใช้ updatedAt เป็นเวลาของเหตุการณ์สุดท้าย
   const timelineEvents: TimelineEvent[] = [

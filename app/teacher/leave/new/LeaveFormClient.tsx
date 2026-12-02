@@ -13,6 +13,7 @@ import LeaveTypeStep from './steps/LeaveTypeStep';
 import DateRangeStep from './steps/DateRangeStep';
 import DetailsStep from './steps/DetailsStep';
 import SignatureStep from './steps/SignatureStep';
+import { SubmitNoticeDialog } from '@/components/SubmitNoticeDialog';
 
 interface LeaveFormClientProps {
   teacher: {
@@ -50,6 +51,7 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
   const [hasOverlap, setHasOverlap] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [requireSignature, setRequireSignature] = useState(false);
+  const [noticeOpen, setNoticeOpen] = useState(false);
 
   const [formData, setFormData] = useState<LeaveFormData>({
     type: null,
@@ -187,7 +189,16 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
     }
   };
 
-  const handleSubmit = async () => {
+  // ปุ่ม "ยืนยันและส่ง" ทุกจุด: ตรวจข้อมูลแล้วเปิด modal แจ้งเตือนก่อน
+  const handleSubmit = () => submitLeave(false);
+
+  const handleConfirmNotice = () => {
+    setNoticeOpen(false);
+    submitLeave(true);
+  };
+
+  // confirmed = ผู้ใช้กด "รับทราบ" ใน modal แล้ว (ปุ่มลองอีกครั้งใน toast ส่งตรงโดยไม่ถามซ้ำ)
+  const submitLeave = async (confirmed: boolean) => {
     if (submitting) return;
 
     // Validate
@@ -250,6 +261,11 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
       return;
     }
 
+    if (!confirmed) {
+      setNoticeOpen(true);
+      return;
+    }
+
     // Check online status before submitting
     if (!navigator.onLine) {
       toast.error('ไม่มีการเชื่อมต่ออินเทอร์เน็ต', {
@@ -257,7 +273,7 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
         duration: 5000,
         action: {
           label: 'ลองอีกครั้ง',
-          onClick: () => handleSubmit()
+          onClick: () => submitLeave(true)
         }
       });
       return;
@@ -403,7 +419,7 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
         duration: 5000,
         action: error.message === 'Failed to fetch' ? {
           label: '🔄 ลองอีกครั้ง',
-          onClick: () => handleSubmit()
+          onClick: () => submitLeave(true)
         } : undefined
       });
       setSubmitting(false);
@@ -576,6 +592,12 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
           </button>
         )}
       </div>
+
+      <SubmitNoticeDialog
+        open={noticeOpen}
+        onConfirm={handleConfirmNotice}
+        onClose={() => setNoticeOpen(false)}
+      />
     </div>
   );
 }

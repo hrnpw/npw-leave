@@ -24,6 +24,7 @@ import { parseDateFromAPI, isSameDay } from '@/lib/client-date-utils';
 import { formatThaiDate, formatThaiDateShort } from '@/lib/thaiDate';
 import { ConfirmCancelDialog } from '@/components/ConfirmCancelDialog';
 import type { LeaveType, LeaveStatus } from '@/types/leave';
+import { canTeacherCancel } from '@/lib/leaveWorkflow';
 import {
   LEAVE_TYPE_LABELS,
   LEAVE_STATUS_LABELS,
@@ -301,7 +302,7 @@ export default function LeaveHistoryClient({ teacher }: LeaveHistoryClientProps)
                     ? leave.customTypeName
                     : LEAVE_TYPE_LABELS[leave.type];
 
-                const canCancel = leave.status === 'pending';
+                const canCancel = canTeacherCancel(leave.status);
 
                 return (
                   <motion.div

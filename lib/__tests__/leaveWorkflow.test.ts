@@ -111,15 +111,22 @@ describe('approve: reviewed -> approved', () => {
   });
 });
 
-describe('cancel: pending -> cancelled', () => {
+describe('cancel: pending/reviewed -> cancelled', () => {
   it('allows cancelling a pending leave', () => {
     const result = checkTransition('cancel', 'pending');
     expect(result.ok).toBe(true);
     expect(result.toStatus).toBe('cancelled');
   });
 
-  it('disallows cancelling a reviewed leave', () => {
-    expect(checkTransition('cancel', 'reviewed').ok).toBe(false);
+  it('allows cancelling a reviewed leave', () => {
+    const result = checkTransition('cancel', 'reviewed');
+    expect(result.ok).toBe(true);
+    expect(result.toStatus).toBe('cancelled');
+  });
+
+  it('disallows cancelling a rejected or cancelled leave', () => {
+    expect(checkTransition('cancel', 'rejected').ok).toBe(false);
+    expect(checkTransition('cancel', 'cancelled').ok).toBe(false);
   });
 
   it('disallows cancelling an approved leave', () => {
