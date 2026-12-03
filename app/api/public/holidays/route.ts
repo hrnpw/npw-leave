@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { longCacheHeaders } from '@/lib/cacheHeaders';
+import { noCacheHeaders } from '@/lib/cacheHeaders';
 
 /**
  * GET /api/public/holidays
@@ -58,7 +58,8 @@ export async function GET(request: NextRequest) {
         date: h.date.toISOString(),
       })),
     }, {
-      headers: longCacheHeaders,
+      // ห้าม cache: HR เพิ่ม/ลบวันหยุดแล้วต้องเห็นผลในปฏิทินยื่นใบลาทันที
+      headers: noCacheHeaders,
     });
   } catch (error) {
     console.error('Error fetching holidays:', error);

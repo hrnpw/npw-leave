@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, AlertCircle, ArrowRight, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDateForAPI } from '@/lib/dateFormat';
+import { parseDateFromAPI } from '@/lib/client-date-utils';
 import type { HalfDayPeriod } from '@/types/leave';
 import type { LeaveFormData } from '../LeaveFormClient';
 import { formatThaiDate } from '@/lib/thaiDate';
@@ -125,8 +126,8 @@ export default function DateRangeStep({ formData, updateFormData, onNext, isProx
           earliestDate.setHours(0, 0, 0, 0);
           setBackdateLimit(earliestDate);
         } else {
-          // Teacher API returns earliestDate directly
-          setBackdateLimit(new Date(data.earliestDate));
+          // Teacher API returns earliestDate as "YYYY-MM-DD" (Thai calendar day)
+          setBackdateLimit(parseDateFromAPI(data.earliestDate));
         }
       }
     } catch (error) {
@@ -221,7 +222,7 @@ export default function DateRangeStep({ formData, updateFormData, onNext, isProx
     }
 
     // Can't select holidays
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = formatDateForAPI(date);
     if (holidays.has(dateStr)) {
       return true;
     }
@@ -409,7 +410,7 @@ export default function DateRangeStep({ formData, updateFormData, onNext, isProx
             const inRange = isDateInRange(date);
             const isWeekend = date.getDay() === 0 || date.getDay() === 6;
             const today = isToday(date);
-            const dateStr = date.toISOString().split('T')[0];
+            const dateStr = formatDateForAPI(date);
             const isHoliday = holidays.has(dateStr);
 
             return (

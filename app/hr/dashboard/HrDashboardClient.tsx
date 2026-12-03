@@ -375,7 +375,7 @@ export default function HrDashboardClient({ user }: HrDashboardClientProps) {
         createdAt: user.createdAt,
       }}
     >
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 lg:pb-4">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 lg:pb-4">
         <PullToRefreshIndicator pull={pull} state={pullState} threshold={pullThreshold} />
         {/* Header */}
         <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">

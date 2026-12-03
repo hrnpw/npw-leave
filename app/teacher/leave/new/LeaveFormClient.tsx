@@ -548,7 +548,7 @@ export default function LeaveFormClient({ teacher }: LeaveFormClientProps) {
       </main>
 
       {/* Bottom button (fixed on mobile) */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 safe-area-bottom md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.12)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)]">
+      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.12)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)]">
         {currentStep === 4 && requireSignature ? (
           <button
             onClick={handleSubmit}

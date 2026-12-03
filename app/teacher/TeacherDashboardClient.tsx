@@ -224,7 +224,7 @@ export default function TeacherDashboardClient({ teacher }: TeacherDashboardClie
     <>
       <SessionWarning sessionType="teacher" sessionCreatedAt={teacher.createdAt} />
 
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-28">
         <PullToRefreshIndicator pull={pull} state={pullState} threshold={pullThreshold} />
         {confettiActive && <ConfettiBurst />}
         {/* Header */}

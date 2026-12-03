@@ -299,7 +299,7 @@ export default function HrProxyLeaveClient({ hrUser }: HrProxyLeaveClientProps) 
 
   return (
     <HrLayoutWrapper hrUser={hrUser}>
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-48 lg:pb-28">
       {/* Header */}
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-4">
@@ -666,8 +666,8 @@ export default function HrProxyLeaveClient({ hrUser }: HrProxyLeaveClientProps) 
         </AnimatePresence>
       </main>
 
-      {/* Bottom actions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 safe-area-bottom">
+      {/* Bottom actions: บนมือถือวางไว้เหนือ HrBottomNav (สูง 4rem + pb-safe + border 1px) ไม่งั้นแถบเมนูจะบังปุ่ม */}
+      <div className="fixed left-0 right-0 lg:left-64 bottom-[calc(4rem+max(0.75rem,env(safe-area-inset-bottom))+1px)] lg:bottom-0 z-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4">
         <div className="max-w-5xl mx-auto">
           {currentStep < 3 ? (
             <button

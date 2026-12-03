@@ -209,7 +209,7 @@ export default function HolidaysClient({ hrUser }: HolidaysClientProps) {
 
   return (
     <HrLayoutWrapper hrUser={hrUser}>
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 lg:pb-8">
       {/* Header */}
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-4">

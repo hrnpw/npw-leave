@@ -287,7 +287,7 @@ export default function StorageClient() {
 
   return (
     <HrLayoutWrapper hrUser={{ id: '', firstName: '', lastName: '', role: 'hr' }}>
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 lg:pb-8">
         <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center gap-4 mb-4">
